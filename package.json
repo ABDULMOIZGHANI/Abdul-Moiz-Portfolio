@@ -9,6 +9,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "seed": "node --env-file=.env.local scripts/seed.mjs",
+    "video": "node scripts/optimize-video.mjs",
     "package": "next build && node scripts/package-cpanel.mjs"
   },
   "engines": {

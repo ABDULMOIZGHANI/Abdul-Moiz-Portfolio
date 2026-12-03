@@ -42,6 +42,18 @@ Everything works with an empty `.env.local`: content comes from `/data`. Add `MO
 - **Experience, skills, bio, contact details:** `data/site.json` and `data/experience.json`.
 - **Images:** currently loaded from the old site (`abdulmoizghani.vercel.app`). To self-host, put files in `public/images/` and change the URLs to `/images/…`.
 
+## Adding a video
+
+Videos are hosted on the site itself (`public/videos/`), not linked from Google Drive. To add one:
+
+```bash
+npm run video -- "C:\path\to\original.mp4" my-video-slug
+```
+
+This needs [ffmpeg](https://ffmpeg.org) installed (`winget install Gyan.FFmpeg` on Windows). The script crops any baked-in black bars, shrinks the video for the web (720 px wide for portrait, 1280 px for landscape; usually 90–95% smaller), writes `my-video-slug.mp4` and a poster `my-video-slug.jpg`, and prints the values to paste into `data/videos.json` (or the admin form): `src`, `poster`, `duration`, and whether it is `vertical`. Add `--max-mb 6` to force a smaller file.
+
+Keep the whole `public/videos/` folder under about 150 MB so GitHub pushes and deployments stay fast.
+
 ## SEO built in
 
 Server-rendered HTML for every page · per-page titles, descriptions and canonical URLs · Open Graph + Twitter cards · generated social image · `sitemap.xml` and `robots.txt` · JSON-LD (`Person` on the home page, `CreativeWork` on case studies) · case-study pages per project · admin and API excluded from indexing.
