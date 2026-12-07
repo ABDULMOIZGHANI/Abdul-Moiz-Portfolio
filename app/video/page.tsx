@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getProjects, getVideos, site, siteUrl } from "@/lib/content";
-import { VIDEO_GROUPS } from "@/lib/types";
+import { VIDEO_GROUPS, type Video, type VideoGroup } from "@/lib/types";
 import SiteShell from "@/components/SiteShell";
 import Frame from "@/components/Frame";
 import VideoGrid, { Player } from "@/components/VideoSection";
@@ -9,8 +9,8 @@ import { CtaFrame } from "@/components/sections";
 
 export const revalidate = 3600;
 
-const title = "Video Editing Portfolio — AI Films, Ad Edits & Reels";
-const description = `Video editing by ${site.short}: AI-generated brand films, product and property ads, and short-form reels for Instagram, TikTok and YouTube Shorts — cut, graded and sound-designed.`;
+const title = "Video Portfolio — Pixar-Style Ads, AI UGC Ads & Reels";
+const description = `Video work by ${site.short}: Pixar-style 3D animated ads, AI UGC ads, AI films, ad edits and short-form reels for Meta, TikTok, Instagram and YouTube Shorts.`;
 
 export const metadata: Metadata = {
   title,
@@ -21,23 +21,43 @@ export const metadata: Metadata = {
 };
 
 const groupInfo: Record<string, { id: string; h: string; d: string }> = {
+  "Pixar-style ads": { id: "f-pixar", h: "Pixar-style ads, told as stories.", d: "3D animated, character-led ads for vertical feeds — a story and a hook up front, bold captions, and a product moment that lands." },
+  "AI UGC ads": { id: "f-ugc", h: "AI UGC ads that feel real.", d: "Realistic AI-generated, creator-style ads — presenters, testimonials and mini dramas edited like native social content." },
   "AI video": { id: "f-ai", h: "AI video, directed with intent.", d: "AI-generated visuals directed, cut, graded and sound-designed into one continuous mood — from prompt and storyboard to final cut." },
   "Ad films": { id: "f-ads", h: "Ad films, built to sell.", d: "Commercial edits for products and brands — paced for attention, graded for desire, finished for broadcast and social." },
   Reels: { id: "f-reels", h: "Reels, made to loop.", d: "Vertical short-form edits tuned for social — a hook in the first second, beat-matched cuts, and a finish that earns the replay." },
 };
 
+function GroupFrame({ g, n }: { g: { id: string; name: VideoGroup; h: string; d: string; items: Video[] }; n: number }) {
+  return (
+    <Frame id={g.id} label={`${g.name} — Prototype`}>
+      <div className="fin">
+        <div className="fhead rv">
+          <div><div className="kicker"><b>{String(n).padStart(2, "0")}</b> {g.name}</div><h2>{g.h}</h2></div>
+          <p>{g.d}</p>
+        </div>
+        <div className="rv"><VideoGrid videos={g.items} tall={g.name === "Reels"} /></div>
+      </div>
+    </Frame>
+  );
+}
+
 export default async function VideoPage() {
   const [projects, videos] = await Promise.all([getProjects(), getVideos()]);
-  // The featured film gets its own frame at the top, so it isn't repeated in its group's grid.
+  // The featured film gets its own frame, so it isn't repeated in its group's grid.
   const featured = videos.find((v) => v.featured);
   const groups = VIDEO_GROUPS.map((g) => ({ name: g, ...groupInfo[g], items: videos.filter((v) => v.group === g && v !== featured) })).filter((g) => g.items.length);
 
-  const frames = [
-    { id: "f-video-intro", label: "Overview" },
+  // Page order: Pixar-style ads, AI UGC ads, then the featured film and the remaining sections.
+  const lead = groups.filter((g) => g.name === "Pixar-style ads" || g.name === "AI UGC ads");
+  const rest = groups.filter((g) => !lead.includes(g));
+  const sections = [
+    ...lead.map((g) => ({ id: g.id, label: g.name })),
     ...(featured ? [{ id: "f-featured", label: "Featured film" }] : []),
-    ...groups.map((g) => ({ id: g.id, label: g.name })),
-    { id: "f-cta", label: "Start a project" },
+    ...rest.map((g) => ({ id: g.id, label: g.name })),
   ];
+
+  const frames = [{ id: "f-video-intro", label: "Overview" }, ...sections, { id: "f-cta", label: "Start a project" }];
   const abs = (u: string) => (u.startsWith("http") ? u : `${siteUrl}${u}`);
 
   const jsonLd = [
@@ -87,16 +107,20 @@ export default async function VideoPage() {
           <nav className="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span aria-current="page">Video editing</span></nav>
           <h1 className="page-h1">Video editing, cut with intent.</h1>
           <p className="lede">
-            I direct, generate and edit video across AI films, ad spots and short-form reels — from storyboard and grade to sound and final cut.
+            I direct, generate and edit video — Pixar-style animated ads, AI UGC ads, AI films, ad spots and short-form reels — from storyboard to final cut.
           </p>
           <div className="jump">
-            {featured && <a className="btn" href="#f-featured">Featured film</a>}
-            {groups.map((g) => (
-              <a key={g.id} className="btn" href={`#${g.id}`}>{g.name}<span className="mono" style={{ color: "var(--ink-3)" }}>{String(g.items.length).padStart(2, "0")}</span></a>
-            ))}
+            {sections.map((s) => {
+              const g = groups.find((x) => x.id === s.id);
+              return (
+                <a key={s.id} className="btn" href={`#${s.id}`}>{s.label}{g && <span className="mono" style={{ color: "var(--ink-3)" }}>{String(g.items.length).padStart(2, "0")}</span>}</a>
+              );
+            })}
           </div>
         </div>
       </Frame>
+
+      {lead.map((g, i) => <GroupFrame key={g.id} g={g} n={i + 1} />)}
 
       {featured && (
         <Frame id="f-featured" label="Featured film — Prototype">
@@ -110,17 +134,7 @@ export default async function VideoPage() {
         </Frame>
       )}
 
-      {groups.map((g, i) => (
-        <Frame key={g.id} id={g.id} label={`${g.name} — Prototype`}>
-          <div className="fin">
-            <div className="fhead rv">
-              <div><div className="kicker"><b>{String(i + 1).padStart(2, "0")}</b> {g.name}</div><h2>{g.h}</h2></div>
-              <p>{g.d}</p>
-            </div>
-            <div className="rv"><VideoGrid videos={g.items} tall={g.name === "Reels"} /></div>
-          </div>
-        </Frame>
-      ))}
+      {rest.map((g, i) => <GroupFrame key={g.id} g={g} n={lead.length + i + 1} />)}
 
       <CtaFrame title="Need a video like this?" text="Brand films, ads or a batch of reels — send a brief and I'll come back with ideas and a timeline." />
     </SiteShell>

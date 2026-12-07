@@ -29,7 +29,8 @@ export default async function Home() {
   const [projects, videos] = await Promise.all([getProjects(), getVideos()]);
   // Funnel teasers: live client work first, and one video from each category.
   const featured = [...projects].sort((a, b) => Number(Boolean(b.url)) - Number(Boolean(a.url))).slice(0, 4);
-  const videoPicks = VIDEO_GROUPS.map((g) => videos.find((v) => v.group === g)).filter((v): v is NonNullable<typeof v> => Boolean(v));
+  // Landing highlights: the featured film plus the first Pixar-style and AI UGC ads.
+  const videoPicks = [videos.find((v) => v.featured), ...VIDEO_GROUPS.slice(0, 2).map((g) => videos.find((v) => v.group === g))].filter((v): v is NonNullable<typeof v> => Boolean(v));
 
   const jsonLd = [
     {

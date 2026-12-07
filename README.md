@@ -52,7 +52,7 @@ npm run video -- "C:\path\to\original.mp4" my-video-slug
 
 This needs [ffmpeg](https://ffmpeg.org) installed (`winget install Gyan.FFmpeg` on Windows). The script crops any baked-in black bars, shrinks the video for the web (720 px wide for portrait, 1280 px for landscape; usually 90–95% smaller), writes `my-video-slug.mp4` and a poster `my-video-slug.jpg`, and prints the values to paste into `data/videos.json` (or the admin form): `src`, `poster`, `duration`, and whether it is `vertical`. Add `--max-mb 6` to force a smaller file.
 
-Keep the whole `public/videos/` folder under about 150 MB so GitHub pushes and deployments stay fast.
+`public/videos/` is currently about 400 MB. Git keeps every version of every video, so if it grows much further, consider moving videos to a video host (YouTube, Vimeo, Cloudinary or Bunny) to keep GitHub pushes and deployments fast.
 
 ## SEO built in
 

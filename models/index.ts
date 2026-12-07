@@ -19,7 +19,7 @@ const ProjectSchema = new Schema(
 
 const VideoSchema = new Schema(
   {
-    group: { type: String, enum: ["AI video", "Ad films", "Reels"], required: true },
+    group: { type: String, enum: ["Pixar-style ads", "AI UGC ads", "AI video", "Ad films", "Reels"], required: true },
     title: { type: String, required: true, trim: true },
     category: { type: String, default: "" },
     driveId: { type: String, default: "", trim: true },

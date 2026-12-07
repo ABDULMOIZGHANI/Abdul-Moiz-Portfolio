@@ -14,7 +14,20 @@ export function Player({ v, big }: { v: Video; big?: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    if (on && v.src) videoRef.current?.play().catch(() => {});
+    const video = videoRef.current;
+    if (!on || !v.src || !video) return;
+
+    // One voice-over at a time: starting any video pauses the others.
+    const quietOthers = () => document.querySelectorAll("video").forEach((o) => o !== video && o.pause());
+    video.addEventListener("play", quietOthers);
+    // Scrolled away? Stop talking.
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting && !document.fullscreenElement) video.pause();
+    }, { threshold: 0.2 });
+    io.observe(video);
+
+    video.play().catch(() => {});
+    return () => { video.removeEventListener("play", quietOthers); io.disconnect(); };
   }, [on, v.src]);
 
   if (on) {

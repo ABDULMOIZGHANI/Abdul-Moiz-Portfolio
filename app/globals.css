@@ -198,10 +198,9 @@ h1{font-family:var(--display);font-size:clamp(36px,7.4cqi,84px);max-width:16ch;f
 .variant p{color:var(--ink-2);font-size:13.5px;flex:1}
 
 /* ---------- video ---------- */
-/* Google Drive's player needs roughly 300px of width for its control bar, so columns never get narrower than that:
-   the grid drops to fewer, wider columns instead of squeezing players (and cutting off the controls). */
+/* Wide players keep a generous minimum; portrait players can be narrower, giving 3 per row on desktop. */
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:28px 24px}
-.vgrid.tall{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.vgrid.tall{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:28px 18px}
 .vpanel{animation:insin .4s var(--ease)}
 .player{position:relative;aspect-ratio:16/9;background:#0c0a09;overflow:hidden;cursor:pointer;border-radius:4px;display:block;width:100%;text-align:left}
 .vgrid.tall .player{aspect-ratio:9/16}

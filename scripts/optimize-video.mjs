@@ -57,8 +57,12 @@ const outW = Math.min(cw, maxW) - (Math.min(cw, maxW) % 2);
 
 // Size budget by length: short clips stay small, long ones get a little more room.
 const budgetMb = maxMbArg || (dur <= 45 ? 5 : dur <= 90 ? 8 : dur <= 150 ? 11 : 14);
-const audioK = hasAudio ? 96 : 0;
-const videoK = Math.round(Math.max(300, Math.min(portrait ? 1500 : 2200, (budgetMb * 8192) / dur - audioK)));
+const long = dur > 150;
+const audioK = hasAudio ? (long ? 80 : 96) : 0;
+// Quality floor: long videos are never squeezed below the bitrate that scored VMAF ~90 at 720p, even if that
+// goes over the size budget. (--max-mb overrides it.)
+const floorK = maxMbArg ? 300 : portrait ? 600 : 1100;
+const videoK = Math.round(Math.max(floorK, Math.min(portrait ? 1500 : 2200, (budgetMb * 8192) / dur - audioK)));
 
 const filter = [crop ? `crop=${crop.w}:${crop.h}:${crop.x}:${crop.y}` : null, `scale=${outW}:-2`].filter(Boolean).join(",");
 
@@ -67,7 +71,7 @@ console.error(`→ ${slug}: ${W}x${H}, ${dur.toFixed(1)}s${crop ? `, crop ${crop
 execFileSync("ffmpeg", [
   "-hide_banner", "-loglevel", "error", "-y", "-i", input,
   "-vf", filter,
-  "-c:v", "libx264", "-preset", "medium", "-crf", "27", "-maxrate", `${videoK}k`, "-bufsize", `${videoK * 2}k`,
+  "-c:v", "libx264", "-preset", long ? "slow" : "medium", "-crf", long ? "28" : "27", "-maxrate", `${videoK}k`, "-bufsize", `${videoK * 3}k`,
   "-profile:v", "high", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
   ...(hasAudio ? ["-c:a", "aac", "-b:a", `${audioK}k`, "-ac", "2"] : ["-an"]),
   outMp4,

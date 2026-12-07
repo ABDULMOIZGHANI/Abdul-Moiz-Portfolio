@@ -1,5 +1,5 @@
 export type Filter = "web" | "product" | "dev";
-export type VideoGroup = "AI video" | "Ad films" | "Reels";
+export type VideoGroup = "Pixar-style ads" | "AI UGC ads" | "AI video" | "Ad films" | "Reels";
 
 export type Project = {
   id: string;
@@ -51,7 +51,8 @@ export type Message = {
   createdAt: string;
 };
 
-export const VIDEO_GROUPS: VideoGroup[] = ["AI video", "Ad films", "Reels"];
+/** This order is the order of the sections on the video page. */
+export const VIDEO_GROUPS: VideoGroup[] = ["Pixar-style ads", "AI UGC ads", "AI video", "Ad films", "Reels"];
 export const FILTERS: { key: Filter; label: string }[] = [
   { key: "web", label: "Websites" },
   { key: "product", label: "Product & apps" },
