@@ -38,7 +38,9 @@ export default function CanvasEffects() {
 
     const reveal = new IntersectionObserver((entries) => {
       for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); reveal.unobserve(e.target); }
-    }, { threshold: 0.1, rootMargin: "0px 0px -40px 0px" });
+      // threshold 0 (any visible pixel), not a percentage: a long block such as the Pixar video column
+      // on a phone (~9,500 px tall) never has 10% of itself on screen, so it would stay invisible.
+    }, { threshold: 0, rootMargin: "0px 0px -40px 0px" });
     document.querySelectorAll(".rv").forEach((el) => reveal.observe(el));
 
     return () => { ro.disconnect(); spy.disconnect(); reveal.disconnect(); };
